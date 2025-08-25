@@ -1,45 +1,39 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
-import { Platform } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
 
-import { HapticTab } from '@/components/HapticTab';
-import { IconSymbol } from '@/components/ui/IconSymbol';
-import TabBarBackground from '@/components/ui/TabBarBackground';
-import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+export default function TabsLayout() {
   return (
     <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+      screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
-        tabBarStyle: Platform.select({
-          ios: {
-            // Use a transparent background on iOS to show the blur effect
-            position: 'absolute',
-          },
-          default: {},
-        }),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
+        tabBarActiveTintColor: "#39ff14", // Active icon/text color
+        tabBarInactiveTintColor: "white", // Inactive text color
+        tabBarStyle: {
+          backgroundColor: "black", // Tab bar background
+        },
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName: keyof typeof Ionicons.glyphMap = "ellipse";
+
+          if (route.name === "Scan") {
+            iconName = focused ? "qr-code" : "qr-code-outline";
+          } else if (route.name === "Generate") {
+            iconName = focused ? "create" : "create-outline";
+          } else if (route.name === "History") {
+            iconName = focused ? "time" : "time-outline";
+          } else if (route.name === "More") {
+            iconName = focused ? "menu" : "menu-outline";
+          }
+
+          return (
+              <Ionicons name={iconName} size={size} color={color} />
+          );
+        },
+      })}
+    >
+      <Tabs.Screen name="Scan" options={{ title: "Scan" }} />
+      <Tabs.Screen name="Generate" options={{ title: "Generate" }} />
+      <Tabs.Screen name="History" options={{ title: "History" }} />
+      <Tabs.Screen name="More" options={{ title: "More" }} />
     </Tabs>
   );
 }
